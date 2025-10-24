@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caro en Crisis - Compra mi libro</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; text-align: center; }
+        h1 { color: #333; }
+        form { max-width: 400px; margin: 0 auto; padding: 20px; border: 1px solid #ccc; border-radius: 5px; }
+        label { display: block; margin-top: 10px; }
+        input { width: 100%; padding: 8px; margin-top: 5px; }
+        button { margin-top: 20px; padding: 10px 20px; background: #28a745; color: white; border: none; cursor: pointer; }
+        button:hover { background: #218838; }
+        #message { margin-top: 20px; color: green; }
+    </style>
+</head>
+<body>
+    <h1>Caro en Crisis</h1>
+    <p>¡Compra mi libro aquí! Precio: $XX (o el precio que desees).</p>
+    <p>Al hacer clic en "Comprar", recibirás un email con los datos de transferencia para pagar.</p>
+    
+    <form id="purchaseForm">
+        <label for="name">Nombre:</label>
+        <input type="text" id="name" required>
+        
+        <label for="email">Email:</label>
+        <input type="email" id="email" required>
+        
+        <label for="address">Dirección (opcional):</label>
+        <input type="text" id="address">
+        
+        <button type="submit">Comprar Libro</button>
+    </form>
+    
+    <div id="message"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script>
+        // Inicializa EmailJS con tu User ID (reemplaza con el tuyo)
+        emailjs.init('service_kvydakw');  // Obtén esto de EmailJS
+        
+        document.getElementById('purchaseForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const address = document.getElementById('address').value;
+            
+            // Parámetros para el email al vendedor (tú)
+            const sellerParams = {
+                from_name: name,
+                from_email: email,
+                address: address,
+                to_email: 'dangelocb2@gmail.com'  // Reemplaza con tu email
+            };
+            
+            // Parámetros para el email al cliente
+            const customerParams = {
+                to_name: name,
+                to_email: email,
+                transfer_details: 'Detalles de transferencia: Banco XXX, Cuenta YYY, Monto $XX. Envía comprobante a TU_EMAIL_DE_VENDEDOR@ejemplo.com'  // Personaliza con tus datos reales
+            };
+            
+            // Envía email al vendedor
+            emailjs.send('service_kvydakw', 'template_jw2b02e', sellerParams)
+                .then(function(response) {
+                    console.log('Email al vendedor enviado:', response);
+                }, function(error) {
+                    console.log('Error al enviar email al vendedor:', error);
+                });
+            
+            // Envía email al cliente
+            emailjs.send('service_kvydakw', 'template_y1m3g5i', customerParams)
+                .then(function(response) {
+                    console.log('Email al cliente enviado:', response);
+                    document.getElementById('message').innerText = '¡Compra iniciada! Revisa tu email para los detalles de pago.';
+                }, function(error) {
+                    console.log('Error al enviar email al cliente:', error);
+                    document.getElementById('message').innerText = 'Error al procesar. Inténtalo de nuevo.';
+                });
+        });
+    </script>
+</body>
+</html>
